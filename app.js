@@ -22,6 +22,7 @@ let editingCourse;
 let removingCourse;
 let state;
 let route;
+let accountSync;
 try {
   const loaded = D.load(localStorage);
   state = loaded.state;
@@ -32,6 +33,7 @@ try {
 }
 
 function save() {
+  if (accountSync?.changed()) return;
   try {
     localStorage.setItem(D.key, JSON.stringify(state));
     $('#storage-warning').hidden = true;
@@ -494,7 +496,7 @@ systemTheme?.addEventListener('change', () => {
 });
 window.addEventListener('hashchange', () => render(true));
 window.addEventListener('storage', event => {
-  if (event.key !== D.key || !event.newValue) return;
+  if (accountSync?.isActive() || event.key !== D.key || !event.newValue) return;
   try {
     state = D.load(localStorage).state;
     if (filter.course !== '*' && !courseChoices().some(([id]) => id === filter.course)) filter.course = '*';
@@ -516,3 +518,25 @@ setInterval(() => {
 }, 15000);
 
 render();
+
+if (typeof StudySync !== 'undefined' && typeof fetch === 'function') {
+  accountSync = StudySync.connect({
+    read: () => state,
+    empty: () => D.migrate(),
+    replace: next => {
+      state = next;
+      if (filter.course !== '*' && !courseChoices().some(([id]) => id === filter.course)) filter.course = '*';
+      for (const dialog of [taskDialog, courseDialog, removeDialog]) if (dialog.open) dialog.close();
+      render();
+    },
+  });
+  // Keep edits on this device from racing the initial account load.
+  view.inert = true;
+  $('#floating-add').disabled = true;
+  $('#theme-toggle').disabled = true;
+  accountSync.pull().finally(() => {
+    view.inert = false;
+    $('#floating-add').disabled = false;
+    $('#theme-toggle').disabled = false;
+  });
+}

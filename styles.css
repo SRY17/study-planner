@@ -266,3 +266,13 @@ form .check-line { display: flex; align-items: center; min-height: 44px; gap: 8p
   .theme-choice:hover { background: var(--background); }
   .theme-choice:hover .theme-swatch { transform: scale(1.06); }
 }
+
+.account { position: relative; flex: 0 0 auto; }
+.account summary { padding: 8px 10px; cursor: pointer; }
+.account-panel {
+  position: absolute; z-index: 4; inset: calc(100% + 5px) 0 auto auto;
+  width: min(260px, calc(100vw - 32px)); display: grid; gap: 8px;
+  padding: 12px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow);
+}
+.account-panel a { color: var(--accent-text); text-decoration: underline; }

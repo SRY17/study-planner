@@ -26,3 +26,11 @@ Tasks are overdue starting the day after their deadline, using the browser's loc
 ## Test
 
 Run `node --test tests/data.test.cjs`. To test the browser flow, add a task due today, complete it, and verify the dashboard and analytics. Edit its course color in Settings, then check the course badge, calendar, and course breakdown. Refresh to verify persistence. Review each screen at a narrow mobile width and use the keyboard to navigate the dialogs.
+
+## Account sync
+
+The private hosted version uses ChatGPT sign-in through Codex Sites. To copy an existing local planner to your account, choose **Account → Turn on sync** on the device that has your tasks. Open the same site with the same ChatGPT account on your other devices. Changes sync when saved, and **Sync now** checks for updates on an open device. Device-only data stays in its original local storage.
+
+If two devices edit the same version, the second save prompts you to download its unsynced copy and load the latest cloud version. The server checks the signed-in account and uses conditional writes to prevent silent overwrites.
+
+Run `node scripts/build-site.mjs` to build the Worker. The hosted Site requires an R2 binding named `BUCKET`.

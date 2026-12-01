@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
   <script src="theme.js" defer></script>
+  <script src="sync.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -23,7 +24,15 @@
     <button id="theme-toggle" class="theme-toggle" type="button">Dark mode</button>
   </aside>
   <main id="main">
-    <div class="topline"><span class="top-location"><strong class="mobile-brand">Study.</strong><span id="location">Dashboard</span></span><span class="local"><span aria-hidden="true"></span> Personal workspace</span></div>
+    <div class="topline"><span class="top-location"><strong class="mobile-brand">Study.</strong><span id="location">Dashboard</span></span><details id="account" class="account"><summary id="account-label">Account</summary>
+      <div class="account-panel">
+        <p id="sync-status" class="muted" role="status">Checking sign-in…</p>
+        <a id="sign-in" href="/signin-with-chatgpt?return_to=/" target="_top" hidden>Sign in with ChatGPT</a>
+        <button id="sync-action" type="button" hidden></button>
+        <button id="sync-backup" type="button" hidden>Download local copy</button>
+        <a id="sign-out" href="/signout-with-chatgpt?return_to=/" target="_top" hidden>Sign out</a>
+      </div>
+    </details></div>
     <p id="storage-warning" class="warning" role="alert" hidden>Your browser couldn’t load or save planner data. Changes may be lost when you refresh.</p>
     <div id="view"></div>
   </main>
