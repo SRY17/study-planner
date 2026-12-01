@@ -11,6 +11,7 @@ const courseForm = $('#course-form');
 const removeForm = $('#remove-form');
 const status = $('#status');
 const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+const addCourseOption = ':add-course';
 const filter = { course: '*', deadline: '*', priority: '*', status: '*', sort: 'deadline' };
 let calendarDay = D.day();
 let calendarMode = 'month';
@@ -142,7 +143,7 @@ function tasksPage(today) {
   tasks.sort(comparisons[filter.sort]);
   return pageHeading('My Tasks', `${state.tasks.length} total tasks`, addButton) +
     `<section class="card"><div class="filters">
-    ${filterField('Course', 'course', [['*', 'All courses'], ...courseChoices()])}
+    ${filterField('Course', 'course', [['*', 'All courses'], ...courseChoices(), [addCourseOption, '＋ Add Course…']])}
     ${filterField('Deadline', 'deadline', [['*', 'Any deadline'], ['today', 'Due today'], ['future', 'Upcoming'], ['past', 'Past deadline'], ['none', 'No deadline']])}
     ${filterField('Priority', 'priority', [['*', 'All priorities'], ...D.priorities.map(value => [value, value])])}
     ${filterField('Status', 'status', [['*', 'All statuses'], ['pending', 'Pending'], ['done', 'Completed'], ['late', 'Overdue']])}
@@ -400,9 +401,11 @@ courseForm.addEventListener('submit', event => {
   const course = editingCourse ?? { id: D.id() };
   Object.assign(course, { name, color: courseForm.elements.color.value });
   if (!editingCourse) state.courses.push(course);
+  const fromCourseFilter = route === 'tasks';
+  if (fromCourseFilter) filter.course = course.id;
   courseDialog.close();
   commit('Course saved.');
-  (view.querySelector('[data-id="' + CSS.escape(course.id) + '"]') ?? view.querySelector('h1')).focus();
+  restoreControl(fromCourseFilter ? '[data-filter="course"]' : '[data-id="' + CSS.escape(course.id) + '"]');
 });
 
 removeForm.addEventListener('submit', event => {
@@ -436,6 +439,11 @@ view.addEventListener('change', event => {
     D.setDone(task, input.checked);
     commit(input.checked ? 'Task completed.' : 'Task reopened.');
     restoreControl('[data-toggle="' + CSS.escape(task.id) + '"]');
+    return;
+  }
+  if (input.dataset.filter === 'course' && input.value === addCourseOption) {
+    input.value = filter.course;
+    openCourse();
     return;
   }
   if (input.dataset.filter) {
