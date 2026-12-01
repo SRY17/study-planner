@@ -12,8 +12,10 @@ test('migration keeps duplicate tasks, existing courses, completion status and t
   const first = D.load({ getItem: key => storage.get(key) ?? null });
   assert.equal(first.migrated, true);
   assert.equal(first.state.theme, 'dark');
-  assert.equal(first.state.courses.length, 6);
-  assert.equal(first.state.tasks[0].courseId, 'calculus');
+  assert.equal(first.state.courses.length, 2);
+  assert.equal(first.state.courses[0].name, 'calculus');
+  assert.equal(first.state.tasks[0].courseId, first.state.courses[0].id);
+  assert.equal(first.state.tasks[1].courseId, first.state.courses[0].id);
   assert.notEqual(first.state.tasks[0].id, first.state.tasks[1].id);
   assert.deepEqual(first.state.tasks.map(task => task.done), [true, false, false]);
   for (const task of first.state.tasks) {
@@ -58,4 +60,25 @@ test('due-date reports and actual completion counts use different task sets', ()
   D.setDone(lateCompletion, true, new Date(2026, 0, 7, 0, 1));
   assert.deepEqual(D.completionCounts(tasks, ['2026-01-06', '2026-01-07']), [0, 1]);
   assert.equal(D.report([], '2026-01-01', '2026-01-04', '2026-01-06').rate, null);
+});
+
+test('fresh planners start with no courses', () => {
+  assert.deepEqual(D.load({ getItem: () => null }).state.courses, []);
+});
+
+test('upgrade removes unused presets once and preserves user courses and tasks', () => {
+  const saved = { theme: 'system', themeColor: 'ocean-blue', tasks: [{ courseId: 'csw' }], courses: [
+    { id: 'calculus', name: 'Calculus', color: '#8B7BD6' },
+    { id: 'csw', name: 'CSW', color: '#508FC5' },
+    { id: 'toefl', name: 'English', color: '#6DA88D' },
+    { id: 'my-course', name: 'Calculus', color: '#8B7BD6' },
+  ] };
+  const load = value => D.load({ getItem: () => JSON.stringify(value) });
+  const upgrade = load(saved);
+  assert.equal(upgrade.migrated, true);
+  assert.deepEqual(upgrade.state.courses, saved.courses.slice(1));
+  assert.deepEqual(upgrade.state.tasks, saved.tasks);
+  assert.equal(upgrade.state.themeColor, saved.themeColor);
+  upgrade.state.tasks = [];
+  assert.deepEqual(load(upgrade.state), { state: upgrade.state, migrated: false });
 });

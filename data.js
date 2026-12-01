@@ -2,7 +2,7 @@
 const StudyData = (() => {
   const legacyKey = 'study-planner-v1';
   const key = 'study-planner-v2';
-  const defaults = [
+  const formerPresets = [
     ['calculus', 'Calculus', '#8B7BD6'], ['csw', 'CSW', '#508FC5'],
     ['economics', 'Economics', '#D9A15B'], ['toefl', 'TOEFL', '#6DA88D'],
     ['javascript', 'JavaScript', '#D98FA5'],
@@ -33,14 +33,14 @@ const StudyData = (() => {
   const overdue = (task, today) => !task.done && Boolean(task.deadline) && task.deadline < today;
 
   function migrate(legacy) {
-    const courses = defaults.map(([id, name, color]) => ({ id, name, color }));
+    const courses = [];
     const tasks = (Array.isArray(legacy?.tasks) ? legacy.tasks : [])
       .filter(task => typeof task?.name === 'string')
       .map(task => {
         const name = typeof task.course === 'string' ? task.course.trim() : '';
         let course = courses.find(item => item.name.toLowerCase() === name.toLowerCase());
         if (!course && name) {
-          course = { id: id(), name, color: defaults[courses.length % defaults.length][2] };
+          course = { id: id(), name, color: '#7461C8' };
           courses.push(course);
         }
         return {
@@ -48,7 +48,7 @@ const StudyData = (() => {
           deadline: '', priority: 'Medium', notes: '', createdAt: null, completedAt: null,
         };
       });
-    return { tasks, courses, theme: legacy?.theme === 'dark' ? 'dark' : 'light' };
+    return { tasks, courses, customCoursesOnly: true, theme: legacy?.theme === 'dark' ? 'dark' : 'light' };
   }
 
   function load(storage) {
@@ -56,7 +56,15 @@ const StudyData = (() => {
     if (raw !== null) {
       const saved = JSON.parse(raw);
       if (!Array.isArray(saved?.tasks) || !Array.isArray(saved?.courses)) throw new Error('Invalid planner data');
-      return { state: saved, migrated: false };
+      if (saved.customCoursesOnly) return { state: saved, migrated: false };
+
+      // Preset IDs were fixed. Keep edited presets and any course linked to a task.
+      const usedCourses = new Set(saved.tasks.map(task => task.courseId));
+      saved.courses = saved.courses.filter(course => usedCourses.has(course.id) ||
+        !formerPresets.some(([id, name, color]) =>
+          course.id === id && course.name === name && course.color.toLowerCase() === color.toLowerCase()));
+      saved.customCoursesOnly = true;
+      return { state: saved, migrated: true };
     }
     return { state: migrate(JSON.parse(storage.getItem(legacyKey))), migrated: true };
   }

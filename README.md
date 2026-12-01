@@ -17,6 +17,7 @@ For development, serve this folder with any static web server, such as `python3 
 - `tests/data.test.cjs` checks migration, calendar boundaries, and reporting with Node's built-in test runner.
 
 ## Storage and reports
+New planners start with an empty course list. Add courses in **Settings → Courses** or enter a new course when creating a task.
 
 The first visit reads `study-planner-v1` and writes the upgraded copy to `study-planner-v2`. The original key stays in place. Migrated tasks keep their names, courses, and completion statuses. Legacy dates remain unknown, and missing priorities default to Medium.
 
