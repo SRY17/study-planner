@@ -116,7 +116,8 @@ main { margin-left: 220px; padding: 0 clamp(16px, 4vw, 56px) 40px; }
   align-items: center;
   justify-content: center;
   padding-block: 0;
-  padding-inline: 1.875rem;
+  min-inline-size: 7rem;
+  padding-inline: .75rem 2.25rem;
   font-size: .875rem;
   line-height: 1.4;
   text-align: center;
