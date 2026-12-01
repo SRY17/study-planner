@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F7FA">
+  <title>Study.</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="theme.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-icon" aria-hidden="true">◫</span> Study<span class="brand-dot">.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#dashboard"><span aria-hidden="true">▦</span>Dashboard</a>
+      <a href="#tasks"><span aria-hidden="true">☑</span>My Tasks</a>
+      <a href="#calendar"><span aria-hidden="true">▣</span>Calendar</a>
+      <a href="#analytics"><span aria-hidden="true">▥</span>Analytics</a>
+      <a href="#settings"><span aria-hidden="true">⚙</span>Settings</a>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button">Dark mode</button>
+  </aside>
+  <main id="main">
+    <div class="topline"><span class="top-location"><strong class="mobile-brand">Study.</strong><span id="location">Dashboard</span></span><span class="local"><span aria-hidden="true"></span> Personal workspace</span></div>
+    <p id="storage-warning" class="warning" role="alert" hidden>Your browser couldn’t load or save planner data. Changes may be lost when you refresh.</p>
+    <div id="view"></div>
+  </main>
+  <button class="primary floating" id="floating-add" type="button">＋ Add Task</button>
+  <p id="status" class="sr-only" role="status"></p>
+
+  <dialog id="task-dialog" aria-labelledby="task-title">
+    <form id="task-form">
+      <div class="heading"><h2 id="task-title">Add Task</h2><button type="button" class="icon-button" data-close aria-label="Close dialog">×</button></div>
+      <label>Task name<input name="name" maxlength="100" required autofocus></label>
+      <label>Course<input name="course" list="course-options" maxlength="40" placeholder="Choose or enter a course"><datalist id="course-options"></datalist></label>
+      <div class="form-columns">
+        <label>Deadline<input name="deadline" type="date" min="0001-01-01" max="9999-12-31"></label>
+        <label>Priority<select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+      </div>
+      <label>Notes<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+      <label class="check-line"><input name="done" type="checkbox"> Completed</label>
+      <p class="muted" id="task-history" hidden></p>
+      <div class="dialog-actions"><button type="button" id="delete-task" class="danger" hidden>Delete Task</button><button type="button" data-close>Cancel</button><button class="primary">Save Task</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="course-dialog" aria-labelledby="course-title">
+    <form id="course-form">
+      <div class="heading"><h2 id="course-title">Add Course</h2><button type="button" class="icon-button" data-close aria-label="Close dialog">×</button></div>
+      <label>Course name<input name="name" maxlength="40" required autofocus></label>
+      <label>Course color<input name="color" type="color" value="#7461c8"></label>
+      <div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary">Save Course</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="remove-dialog" aria-labelledby="remove-title">
+    <form id="remove-form">
+      <h2 id="remove-title">Delete Course?</h2>
+      <p id="remove-copy" class="muted"></p>
+      <label>Move tasks to<select name="destination"></select></label>
+      <div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="danger">Delete Course</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
