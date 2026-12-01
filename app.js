@@ -264,7 +264,7 @@ function customPicker(visible) {
         <span class="color-cursor" aria-hidden="true"></span>
       </button>
       <span id="color-plane-help" class="sr-only">Use left and right for saturation, and up and down for brightness.</span>
-      <label>Hue<input type="range" id="color-hue" min="0" max="359" step="1"></label>
+      <label>Hue<span class="hue-slider"><input type="range" id="color-hue" min="0" max="359" step="1"></span></label>
     </div>
     <div class="color-fields">
       <label>HEX<input type="text" id="color-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="picker-error"></label>
