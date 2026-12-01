@@ -393,7 +393,7 @@ function refreshPicker(source) {
   if (!source) pickerHsv = StudyTheme.hsvFromHex(color);
   const { h, s, v } = pickerHsv;
   const plane = $('#color-plane');
-  plane.style.setProperty('--picker-hue', `hsl(${h} 100% 50%)`);
+  picker.style.setProperty('--picker-hue', `hsl(${h} 100% 50%)`);
   plane.style.setProperty('--picker-x', `${s * 100}%`);
   plane.style.setProperty('--picker-y', `${(1 - v) * 100}%`);
   plane.setAttribute('aria-label', `Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`);
