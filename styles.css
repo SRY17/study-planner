@@ -75,7 +75,7 @@ select {
       box-shadow: var(--shadow);
     }
     select option { padding: .375rem .5rem; border-radius: 6px; }
-    select option:hover, select option:focus-visible {
+    select option:hover {
       background: var(--selected-background);
       color: var(--accent-text);
     }
@@ -89,8 +89,7 @@ button:hover { background: var(--background); border-color: var(--focus-ring); }
 textarea { resize: vertical; }
 input[type="color"] { width: 72px; padding: 4px; }
 input[type="checkbox"] { width: 19px; height: 19px; margin: 0; accent-color: var(--focus-ring); cursor: pointer; }
-input:not([type="checkbox"]):focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--focus-ring); }
-:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+:focus { outline: none; }
 .primary { background: var(--button-fill); border-color: var(--button-fill); color: var(--on-primary); padding-inline: 16px; white-space: nowrap; }
 .primary:hover { background: var(--button-hover); border-color: var(--button-hover); }
 .danger { color: var(--danger); }
@@ -239,7 +238,6 @@ form .check-line { display: flex; align-items: center; min-height: 44px; gap: 8p
 .theme-choice:hover .theme-swatch { transform: scale(1.06); }
 .theme-choice:active .theme-swatch { transform: scale(.93); }
 .theme-choice input:checked + .theme-swatch { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.theme-choice:focus-within { outline: 3px solid var(--focus-ring); outline-offset: 1px; }
 .theme-swatch span {
   display: none; width: 21px; height: 21px; border-radius: 50%;
   place-items: center; color: #fff; background: #192538; font-size: .84rem; font-weight: 750;
