@@ -22,6 +22,7 @@ let editingCourse;
 let removingCourse;
 let state;
 let route;
+let pickerHsv;
 try {
   const loaded = D.load(localStorage);
   state = loaded.state;
@@ -230,10 +231,10 @@ function analytics(today) {
 
 function appearance() {
   const { color, mode, palette } = StudyTheme.preferences(state, systemTheme?.matches);
-  const swatches = Object.entries(StudyTheme.palettes).map(([id, [name, primary]]) => `
+  const swatches = [...Object.entries(StudyTheme.palettes), ['custom', ['Custom']]].map(([id, [name, primary]]) => `
     <label class="theme-choice">
       <input type="radio" name="theme-color" value="${id}" ${id === color ? 'checked' : ''}>
-      <span class="theme-swatch" style="--swatch:${primary}" aria-hidden="true"><span>✓</span></span>
+      <span class="theme-swatch ${id === 'custom' ? 'custom-swatch' : ''}" ${primary ? `style="--swatch:${primary}"` : ''} aria-hidden="true"><span>✓</span></span>
       <span>${name}</span>
     </label>`).join('');
   return `<section class="card appearance" aria-labelledby="appearance-title">
@@ -241,13 +242,37 @@ function appearance() {
       <label class="display-mode">Display mode<select id="appearance">${options(StudyTheme.modes, mode)}</select></label>
     </div>
     <fieldset class="theme-picker"><legend>Theme color</legend><div class="theme-grid">${swatches}</div></fieldset>
+    ${customPicker(color === 'custom')}
     <div class="theme-preview">
       <div class="heading"><h3>Theme Preview</h3><span id="preview-theme" class="muted">${palette[0]}</span></div>
       <div class="preview-samples" aria-hidden="true">
         <span class="preview-nav">Dashboard</span>
         <div class="preview-progress"><span>Today's progress</span><span class="preview-track"><span></span></span></div>
         <span class="primary preview-button">＋ Add Task</span>
+        <label class="preview-checkbox"><input type="checkbox" checked tabindex="-1"> Completed</label>
       </div>
+    </div>
+  </section>`;
+}
+
+function customPicker(visible) {
+  return `<section class="custom-picker" id="custom-picker" aria-labelledby="custom-picker-title" ${visible ? '' : 'hidden'}>
+    <div class="heading"><h3 id="custom-picker-title">Custom color</h3>
+      <button type="button" id="reset-custom-color">Reset to Default</button></div>
+    <div class="picker-controls">
+      <button type="button" class="color-plane" id="color-plane" aria-label="Saturation and brightness" aria-describedby="color-plane-help">
+        <span class="color-cursor" aria-hidden="true"></span>
+      </button>
+      <span id="color-plane-help" class="sr-only">Use left and right for saturation, and up and down for brightness.</span>
+      <label>Hue<span class="hue-slider"><input type="range" id="color-hue" min="0" max="359" step="1"></span></label>
+    </div>
+    <div class="color-fields">
+      <label>HEX<input type="text" id="color-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="picker-error"></label>
+      <div class="rgb-fields" role="group" aria-label="RGB">
+        ${['Red', 'Green', 'Blue'].map((label, index) => `<label>${label}<input type="number" data-rgb="${index}" min="0" max="255" step="1" required aria-describedby="picker-error"></label>`).join('')}
+      </div>
+      <p id="picker-error" class="picker-error" role="status" hidden></p>
+      <p class="muted"><span class="color-chip" aria-hidden="true"></span> <output id="color-value"></output></p>
     </div>
   </section>`;
 }
@@ -273,6 +298,7 @@ function render(focusHeading = false) {
     else link.removeAttribute('aria-current');
   }
   view.innerHTML = pages[route](today);
+  if (route === 'settings') refreshPicker();
   if (focusHeading) view.querySelector('h1').focus();
 }
 
@@ -334,7 +360,7 @@ function findCourse(name) {
 }
 
 function applyAppearance() {
-  const { color, mode, dark, palette } = StudyTheme.preferences(state, systemTheme?.matches);
+  const { color, mode, dark, palette, overrides } = StudyTheme.preferences(state, systemTheme?.matches);
   const [name, primary, hover, background, button] = palette;
   const root = document.documentElement;
   root.dataset.theme = dark ? 'dark' : 'light';
@@ -343,6 +369,9 @@ function applyAppearance() {
   root.style.setProperty('--palette-hover', hover);
   root.style.setProperty('--palette-background', background);
   root.style.setProperty('--palette-button', button);
+  for (const [key, value] of Object.entries(overrides ?? {})) root.style.setProperty(key, value);
+  const picker = $('#custom-picker');
+  if (picker) picker.hidden = color !== 'custom';
   $('#theme-toggle').textContent = dark ? 'Light mode' : 'Dark mode';
   $('meta[name="theme-color"]').content = dark ? '#191921' : '#F6F7FA';
   const display = $('#appearance');
@@ -357,6 +386,99 @@ function changeAppearance(key, value) {
   applyAppearance();
   status.textContent = 'Appearance updated.';
 }
+
+function refreshPicker(source) {
+  const picker = $('#custom-picker');
+  const color = StudyTheme.hex(state.customThemeColor) ?? StudyTheme.defaultCustom;
+  if (!source) pickerHsv = StudyTheme.hsvFromHex(color);
+  const { h, s, v } = pickerHsv;
+  const plane = $('#color-plane');
+  picker.style.setProperty('--picker-hue', `hsl(${h} 100% 50%)`);
+  plane.style.setProperty('--picker-x', `${s * 100}%`);
+  plane.style.setProperty('--picker-y', `${(1 - v) * 100}%`);
+  plane.setAttribute('aria-label', `Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`);
+  const hue = $('#color-hue');
+  if (source !== hue) hue.value = Math.round(h) % 360;
+  const hexInput = $('#color-hex');
+  if (source !== hexInput) hexInput.value = color;
+  const rgb = StudyTheme.rgb(color);
+  for (const input of picker.querySelectorAll('[data-rgb]')) {
+    if (input !== source) input.value = rgb[Number(input.dataset.rgb)];
+  }
+  for (const input of picker.querySelectorAll('[aria-invalid]')) input.removeAttribute('aria-invalid');
+  $('#picker-error').hidden = true;
+  picker.querySelector('.color-chip').style.backgroundColor = color;
+  $('#color-value').value = color;
+}
+
+function setPickerColor(color, source) {
+  if (state.customThemeColor !== color) {
+    state.customThemeColor = color;
+    save();
+  }
+  applyAppearance();
+  refreshPicker(source);
+}
+
+function pickerError(input, message) {
+  input.setAttribute('aria-invalid', 'true');
+  const error = $('#picker-error');
+  error.textContent = message;
+  error.hidden = false;
+}
+
+function setColorFromPlane(event) {
+  const plane = event.target.closest('#color-plane');
+  if (!plane) return;
+  const bounds = plane.getBoundingClientRect();
+  const clamp = value => Math.max(0, Math.min(1, value));
+  pickerHsv.s = clamp((event.clientX - bounds.left) / bounds.width);
+  pickerHsv.v = 1 - clamp((event.clientY - bounds.top) / bounds.height);
+  setPickerColor(StudyTheme.hexFromHsv(pickerHsv), plane);
+}
+
+view.addEventListener('pointerdown', event => {
+  const plane = event.target.closest('#color-plane');
+  if (!plane || event.button !== 0 || !event.isPrimary) return;
+  plane.setPointerCapture(event.pointerId);
+  setColorFromPlane(event);
+});
+
+view.addEventListener('pointermove', event => {
+  if (event.target.closest('#color-plane')?.hasPointerCapture(event.pointerId)) setColorFromPlane(event);
+});
+
+view.addEventListener('keydown', event => {
+  if (event.target.id !== 'color-plane') return;
+  const adjustment = { ArrowLeft: ['s', -1], ArrowRight: ['s', 1], ArrowDown: ['v', -1], ArrowUp: ['v', 1] }[event.key];
+  if (!adjustment) return;
+  event.preventDefault();
+  const [axis, direction] = adjustment;
+  pickerHsv[axis] = Math.max(0, Math.min(1, pickerHsv[axis] + direction * (event.shiftKey ? 0.1 : 0.01)));
+  setPickerColor(StudyTheme.hexFromHsv(pickerHsv), event.target);
+});
+
+view.addEventListener('input', event => {
+  const input = event.target;
+  if (!input.closest('#custom-picker')) return;
+  if (input.id === 'color-hue') {
+    pickerHsv.h = Number(input.value);
+    setPickerColor(StudyTheme.hexFromHsv(pickerHsv), input);
+    return;
+  }
+  let color;
+  if (input.id === 'color-hex') {
+    color = StudyTheme.hex(input.value);
+    if (!color) return pickerError(input, 'Enter six HEX digits, for example #6B8EB5.');
+  } else if (input.matches('[data-rgb]')) {
+    if (!input.validity.valid) return pickerError(input, 'Enter RGB values from 0 to 255.');
+    const channels = [...document.querySelectorAll('#custom-picker [data-rgb]')];
+    if (channels.some(channel => !channel.validity.valid)) return;
+    color = StudyTheme.toHex(channels.map(channel => channel.valueAsNumber));
+  } else return;
+  pickerHsv = StudyTheme.hsvFromHex(color, pickerHsv.h);
+  setPickerColor(color, input);
+});
 
 taskForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -456,12 +578,22 @@ view.addEventListener('change', event => {
   if (input.id === 'cal-jump' && input.value && input.validity.valid) calendarDay = input.value;
   if (input.id === 'report-mode') reportMode = input.value;
   if (input.id === 'appearance') return changeAppearance('theme', input.value);
-  if (input.name === 'theme-color') return changeAppearance('themeColor', input.value);
+  if (input.name === 'theme-color') {
+    changeAppearance('themeColor', input.value);
+    if (input.value === 'custom') refreshPicker();
+    return;
+  }
+  if (input.closest('#custom-picker')) return;
   render();
   restoreControl('#' + input.id);
 });
 
 view.addEventListener('click', event => {
+  if (event.target.closest('#reset-custom-color')) {
+    pickerHsv = StudyTheme.hsvFromHex(StudyTheme.defaultCustom);
+    setPickerColor(StudyTheme.defaultCustom);
+    return;
+  }
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const { action, id, date, step } = button.dataset;
