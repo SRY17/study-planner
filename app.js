@@ -3,6 +3,7 @@ const D = StudyData;
 const $ = selector => document.querySelector(selector);
 const labels = { dashboard: "Dashboard", tasks: "My Tasks", calendar: "Calendar", analytics: "Analytics", settings: "Settings" };
 const view = $('#view');
+const languageSelect = $('#language');
 const taskDialog = $('#task-dialog');
 const courseDialog = $('#course-dialog');
 const removeDialog = $('#remove-dialog');
@@ -279,11 +280,7 @@ function customPicker(visible) {
 
 function settings() {
   return pageHeading(t("Settings"), t("Customize your workspace")) +
-    `<section class="card language-card"><div class="heading">
-      <h2>${t("Language")}</h2>
-      <label class="sr-only" for="language">${t("Language")}</label>
-      <select id="language">${options(StudyI18n.languages, language())}</select>
-    </div></section>` + appearance() +
+    appearance() +
     `<section class="card day-panel"><div class="heading"><h2>${t("Courses")}</h2><button class="primary" data-action="course-edit">${t("＋ Add Course")}</button></div>
     ${state.courses.length ? `<ul class="course-list">${state.courses.map(course => `<li>${courseBadge(course.id)}
       <span class="course-color">${escape(course.color.toUpperCase())}</span>
@@ -297,6 +294,7 @@ const formatDate = (date, options) => D.format(date, options, language());
 
 function localizeShell() {
   document.documentElement.lang = language();
+  languageSelect.value = language();
   for (const node of document.querySelectorAll('[data-ui]')) node.textContent = t(node.dataset.ui);
   for (const node of document.querySelectorAll('[data-ui-aria-label]')) node.setAttribute('aria-label', t(node.dataset.uiAriaLabel));
   for (const node of document.querySelectorAll('[data-ui-placeholder]')) node.setAttribute('placeholder', t(node.dataset.uiPlaceholder));
@@ -593,12 +591,6 @@ view.addEventListener('change', event => {
   if (input.id === 'cal-mode') calendarMode = input.value;
   if (input.id === 'cal-jump' && input.value && input.validity.valid) calendarDay = input.value;
   if (input.id === 'report-mode') reportMode = input.value;
-  if (input.id === 'language') {
-    state.language = StudyI18n.locale(input.value);
-    commit(t("Language updated."));
-    restoreControl('#language');
-    return;
-  }
   if (input.id === 'appearance') return changeAppearance('theme', input.value);
   if (input.name === 'theme-color') {
     changeAppearance('themeColor', input.value);
@@ -668,5 +660,11 @@ setInterval(() => {
     render();
   }
 }, 15000);
+
+languageSelect.innerHTML = options(StudyI18n.languages, language());
+languageSelect.addEventListener('change', () => {
+  state.language = StudyI18n.locale(languageSelect.value);
+  commit(t("Language updated."));
+});
 
 render();

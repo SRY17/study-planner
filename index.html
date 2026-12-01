@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F7FA">
   <title>Study.</title>
-  <link rel="stylesheet" href="styles.css?v=languages">
+  <link rel="stylesheet" href="styles.css?v=header-language">
   <script src="data.js?v=languages" defer></script>
   <script src="theme.js" defer></script>
   <script src="i18n.js" defer></script>
-  <script src="app.js?v=languages" defer></script>
+  <script src="app.js?v=header-language" defer></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -24,7 +24,14 @@
     <button id="theme-toggle" class="theme-toggle" type="button">Dark mode</button>
   </aside>
   <main id="main">
-    <div class="topline"><span class="top-location"><strong class="mobile-brand">Study.</strong><span id="location">Dashboard</span></span><span class="local"><span aria-hidden="true"></span> <span data-ui="Personal workspace">Personal workspace</span></span></div>
+    <div class="topline">
+      <span class="top-location"><strong class="mobile-brand">Study.</strong><span id="location">Dashboard</span></span>
+      <div class="top-actions">
+        <span class="local"><span aria-hidden="true"></span> <span data-ui="Personal workspace">Personal workspace</span></span>
+        <label class="sr-only" for="language" data-ui="Language">Language</label>
+        <select id="language"></select>
+      </div>
+    </div>
     <p id="storage-warning" class="warning" role="alert" hidden><span data-ui="Your browser couldn’t load or save planner data. Changes may be lost when you refresh.">Your browser couldn’t load or save planner data. Changes may be lost when you refresh.</span></p>
     <div id="view"></div>
   </main>
