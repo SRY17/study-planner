@@ -5,62 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F7FA">
   <title>Study.</title>
-  <link rel="stylesheet" href="styles.css?v=hue-spectrum">
-  <script src="data.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=language-arrow-spacing">
+  <script src="data.js?v=languages" defer></script>
   <script src="theme.js" defer></script>
-  <script src="app.js?v=hue-spectrum" defer></script>
+  <script src="i18n.js" defer></script>
+  <script src="app.js?v=header-language" defer></script>
 </head>
 <body>
   <aside class="sidebar">
     <a class="brand" href="#dashboard"><span class="brand-icon" aria-hidden="true">◫</span> Study<span class="brand-dot">.</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#dashboard"><span aria-hidden="true">▦</span>Dashboard</a>
-      <a href="#tasks"><span aria-hidden="true">☑</span>My Tasks</a>
-      <a href="#calendar"><span aria-hidden="true">▣</span>Calendar</a>
-      <a href="#analytics"><span aria-hidden="true">▥</span>Analytics</a>
-      <a href="#settings"><span aria-hidden="true">⚙</span>Settings</a>
+    <nav aria-label="Main navigation" data-ui-aria-label="Main navigation">
+      <a href="#dashboard"><span aria-hidden="true">▦</span><span data-ui="Dashboard">Dashboard</span></a>
+      <a href="#tasks"><span aria-hidden="true">☑</span><span data-ui="My Tasks">My Tasks</span></a>
+      <a href="#calendar"><span aria-hidden="true">▣</span><span data-ui="Calendar">Calendar</span></a>
+      <a href="#analytics"><span aria-hidden="true">▥</span><span data-ui="Analytics">Analytics</span></a>
+      <a href="#settings"><span aria-hidden="true">⚙</span><span data-ui="Settings">Settings</span></a>
     </nav>
     <button id="theme-toggle" class="theme-toggle" type="button">Dark mode</button>
   </aside>
   <main id="main">
-    <div class="topline"><span class="top-location"><strong class="mobile-brand">Study.</strong><span id="location">Dashboard</span></span><span class="local"><span aria-hidden="true"></span> Personal workspace</span></div>
-    <p id="storage-warning" class="warning" role="alert" hidden>Your browser couldn’t load or save planner data. Changes may be lost when you refresh.</p>
+    <div class="topline">
+      <span class="top-location"><strong class="mobile-brand">Study.</strong><span id="location">Dashboard</span></span>
+      <div class="top-actions">
+        <span class="local"><span aria-hidden="true"></span> <span data-ui="Personal workspace">Personal workspace</span></span>
+        <label class="sr-only" for="language" data-ui="Language">Language</label>
+        <select id="language"></select>
+      </div>
+    </div>
+    <p id="storage-warning" class="warning" role="alert" hidden><span data-ui="Your browser couldn’t load or save planner data. Changes may be lost when you refresh.">Your browser couldn’t load or save planner data. Changes may be lost when you refresh.</span></p>
     <div id="view"></div>
   </main>
-  <button class="primary floating" id="floating-add" type="button">＋ Add Task</button>
+  <button class="primary floating" id="floating-add" type="button"><span data-ui="＋ Add Task">＋ Add Task</span></button>
   <p id="status" class="sr-only" role="status"></p>
 
   <dialog id="task-dialog" aria-labelledby="task-title">
     <form id="task-form">
-      <div class="heading"><h2 id="task-title">Add Task</h2><button type="button" class="icon-button" data-close aria-label="Close dialog">×</button></div>
-      <label>Task name<input name="name" maxlength="100" required autofocus></label>
-      <label>Course<input name="course" list="course-options" maxlength="40" placeholder="Choose or enter a course"><datalist id="course-options"></datalist></label>
+      <div class="heading"><h2 id="task-title">Add Task</h2><button type="button" class="icon-button" data-close aria-label="Close dialog" data-ui-aria-label="Close dialog">×</button></div>
+      <label><span data-ui="Task name">Task name</span><input name="name" maxlength="100" required autofocus></label>
+      <label><span data-ui="Course">Course</span><input name="course" list="course-options" maxlength="40" placeholder="Choose or enter a course" data-ui-placeholder="Choose or enter a course"><datalist id="course-options"></datalist></label>
       <div class="form-columns">
-        <label>Deadline<input name="deadline" type="date" min="0001-01-01" max="9999-12-31"></label>
-        <label>Priority<select name="priority"></select></label>
+        <label><span data-ui="Deadline">Deadline</span><input name="deadline" type="date" min="0001-01-01" max="9999-12-31"></label>
+        <label><span data-ui="Priority">Priority</span><select name="priority"></select></label>
       </div>
-      <label>Notes<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
-      <label class="check-line"><input name="done" type="checkbox"> Completed</label>
+      <label><span data-ui="Notes">Notes</span><textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+      <label class="check-line"><input name="done" type="checkbox"> <span data-ui="Completed">Completed</span></label>
       <p class="muted" id="task-history" hidden></p>
-      <div class="dialog-actions"><button type="button" id="delete-task" class="danger" hidden>Delete Task</button><button type="button" data-close>Cancel</button><button class="primary">Save Task</button></div>
+      <div class="dialog-actions"><button type="button" id="delete-task" class="danger" hidden><span data-ui="Delete Task">Delete Task</span></button><button type="button" data-close><span data-ui="Cancel">Cancel</span></button><button class="primary"><span data-ui="Save Task">Save Task</span></button></div>
     </form>
   </dialog>
 
   <dialog id="course-dialog" aria-labelledby="course-title">
     <form id="course-form">
-      <div class="heading"><h2 id="course-title">Add Course</h2><button type="button" class="icon-button" data-close aria-label="Close dialog">×</button></div>
-      <label>Course name<input name="name" maxlength="40" required autofocus></label>
-      <label>Course color<input name="color" type="color" value="#7461c8"></label>
-      <div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary">Save Course</button></div>
+      <div class="heading"><h2 id="course-title">Add Course</h2><button type="button" class="icon-button" data-close aria-label="Close dialog" data-ui-aria-label="Close dialog">×</button></div>
+      <label><span data-ui="Course name">Course name</span><input name="name" maxlength="40" required autofocus></label>
+      <label><span data-ui="Course color">Course color</span><input name="color" type="color" value="#7461c8"></label>
+      <div class="dialog-actions"><button type="button" data-close><span data-ui="Cancel">Cancel</span></button><button class="primary"><span data-ui="Save Course">Save Course</span></button></div>
     </form>
   </dialog>
 
   <dialog id="remove-dialog" aria-labelledby="remove-title">
     <form id="remove-form">
-      <h2 id="remove-title">Delete Course?</h2>
+      <h2 id="remove-title"><span data-ui="Delete Course?">Delete Course?</span></h2>
       <p id="remove-copy" class="muted"></p>
-      <label>Move tasks to<select name="destination"></select></label>
-      <div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="danger">Delete Course</button></div>
+      <label><span data-ui="Move tasks to">Move tasks to</span><select name="destination"></select></label>
+      <div class="dialog-actions"><button type="button" data-close><span data-ui="Cancel">Cancel</span></button><button class="danger"><span data-ui="Delete Course">Delete Course</span></button></div>
     </form>
   </dialog>
 </body>

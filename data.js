@@ -28,8 +28,8 @@ const StudyData = (() => {
 
   const monday = value => shift(value, -((fromDay(value).getDay() + 6) % 7));
   const week = value => Array.from({ length: 7 }, (_, index) => shift(monday(value), index));
-  const format = (value, options = { month: 'short', day: 'numeric' }) =>
-    fromDay(value).toLocaleDateString('en-US', options);
+  const format = (value, options = { month: 'short', day: 'numeric' }, locale = 'en-US') =>
+    fromDay(value).toLocaleDateString(locale, options);
   const overdue = (task, today) => !task.done && Boolean(task.deadline) && task.deadline < today;
 
   function migrate(legacy) {
