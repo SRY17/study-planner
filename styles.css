@@ -61,6 +61,26 @@ select {
   background-size: .375rem .375rem;
   background-repeat: no-repeat;
 }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  @media (forced-colors: none) {
+    select, select::picker(select) { appearance: base-select; }
+    select::picker-icon { display: none; }
+    select::picker(select) {
+      margin-block: .375rem;
+      padding: .375rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    select option { padding: .375rem .5rem; border-radius: 6px; }
+    select option:hover, select option:focus-visible {
+      background: var(--selected-background);
+      color: var(--accent-text);
+    }
+  }
+}
 @media (forced-colors: active) {
   select { appearance: auto; background-image: none; padding-right: 11px; }
 }
@@ -116,7 +136,7 @@ main { margin-left: 220px; padding: 0 clamp(16px, 4vw, 56px) 40px; }
 .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-size: .875rem; font-weight: 450; }
 .badge { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 7px; border-radius: 8px; color: var(--text); background: color-mix(in srgb, var(--course) 17%, var(--surface)); }
 .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--course); }
-.overdue, .priority.high { color: var(--danger); }
+.overdue, .priority.high, .priority.very-high { color: var(--danger); }
 .overdue { background: var(--danger-soft); border-radius: 6px; padding: 1px 5px; }
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); gap: 10px; }
 .filters label, form label { display: grid; gap: 5px; font-size: .875rem; font-weight: 650; min-width: 0; }

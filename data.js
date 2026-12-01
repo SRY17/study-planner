@@ -8,7 +8,7 @@ const StudyData = (() => {
     ['javascript', 'JavaScript', '#D98FA5'],
   ];
   const uncategorized = { id: '', name: 'Uncategorized', color: '#858593' };
-  const priorities = ['High', 'Medium', 'Low'];
+  const priorities = ['Very High', 'High', 'Medium', 'Low', 'Very Low'];
   const id = () => globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
   const pad = value => String(value).padStart(2, '0');
   const day = (date = new Date()) => [String(date.getFullYear()).padStart(4, '0'), pad(date.getMonth() + 1), pad(date.getDate())].join('-');

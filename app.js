@@ -83,7 +83,7 @@ function taskRows(tasks, message, today) {
       <button class="task-detail" data-action="edit" data-id="${escape(task.id)}">
         <strong>${escape(task.name)}</strong><span class="task-meta">${courseBadge(task.courseId)}
         <span>${task.deadline ? D.format(task.deadline, { month: 'short', day: 'numeric', year: 'numeric' }) : 'No deadline'}</span>
-        <span class="priority ${task.priority.toLowerCase()}">${task.priority}</span>
+        <span class="priority ${task.priority.toLowerCase().replaceAll(' ', '-')}">${task.priority}</span>
         ${D.overdue(task, today) ? '<span class="overdue">Overdue</span>' : ''}</span>
       </button>
     </li>`).join('')}</ul>`;
@@ -291,7 +291,7 @@ function openTask(task, date = '') {
   fields.course.value = task?.courseId ? courseFor(task.courseId).name : '';
   $('#course-options').innerHTML = options(state.courses.map(course => [course.name, course.name]));
   fields.deadline.value = task?.deadline ?? date;
-  fields.priority.value = task?.priority ?? 'Medium';
+  fields.priority.innerHTML = options(D.priorities.map(value => [value, value]), task?.priority ?? 'Medium');
   fields.notes.value = task?.notes ?? '';
   fields.done.checked = task?.done ?? false;
   $('#task-title').textContent = task ? 'Edit Task' : 'Add Task';
