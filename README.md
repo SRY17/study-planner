@@ -1,4 +1,4 @@
-# Study. — Student Planner 2.0
+# Study. — Student Planner
 
 A browser-based planner with a dashboard, task management, a monthly and weekly calendar, progress reports, and course and theme settings. The application uses plain HTML, CSS, and JavaScript.
 
