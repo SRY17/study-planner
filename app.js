@@ -1,7 +1,7 @@
 // The hash selects a view. Dialogs and filters update the same in-memory planner.
 const D = StudyData;
 const $ = selector => document.querySelector(selector);
-const labels = { dashboard: 'Dashboard', tasks: 'My Tasks', calendar: 'Calendar', analytics: 'Analytics', settings: 'Settings' };
+const labels = { dashboard: "Dashboard", tasks: "My Tasks", calendar: "Calendar", analytics: "Analytics", settings: "Settings" };
 const view = $('#view');
 const taskDialog = $('#task-dialog');
 const courseDialog = $('#course-dialog');
@@ -57,7 +57,7 @@ function courseStyle(course) {
 
 function courseBadge(id) {
   const course = courseFor(id);
-  return `<span class="badge" style="${courseStyle(course)}"><span class="dot"></span>${escape(course.name)}</span>`;
+  return `<span class="badge" style="${courseStyle(course)}"><span class="dot"></span>${escape(course.id ? course.name : t("Uncategorized"))}</span>`;
 }
 
 function options(items, selected) {
@@ -65,14 +65,14 @@ function options(items, selected) {
 }
 
 function courseChoices() {
-  return [D.uncategorized, ...state.courses].map(course => [course.id, course.name]);
+  return [D.uncategorized, ...state.courses].map(course => [course.id, course.id ? course.name : t("Uncategorized")]);
 }
 
 function pageHeading(title, subtitle, action = '') {
   return `<header class="page-heading"><div><p class="eyebrow">${subtitle}</p><h1 tabindex="-1">${title}</h1></div>${action}</header>`;
 }
 
-const addButton = '<button class="primary desktop-add" data-action="add">＋ Add Task</button>';
+const addButton = () => `<button class="primary desktop-add" data-action="add">${t("＋ Add Task")}</button>`;
 const empty = message => `<p class="empty">${message}</p>`;
 const dueOrder = (first, second) => (first.deadline || '9999-99-99').localeCompare(second.deadline || '9999-99-99');
 
@@ -80,12 +80,12 @@ function taskRows(tasks, message, today) {
   if (!tasks.length) return empty(message);
   return `<ul class="task-list">${tasks.map(task => `
     <li class="task-row" data-done="${task.done}">
-      <label class="task-check"><input type="checkbox" data-toggle="${escape(task.id)}" ${task.done ? 'checked' : ''} aria-label="${task.done ? 'Reopen' : 'Complete'} ${escape(task.name)}"></label>
+      <label class="task-check"><input type="checkbox" data-toggle="${escape(task.id)}" ${task.done ? 'checked' : ''} aria-label="${escape(t(task.done ? "Reopen {name}" : "Complete {name}", { name: task.name }))}"></label>
       <button class="task-detail" data-action="edit" data-id="${escape(task.id)}">
         <strong>${escape(task.name)}</strong><span class="task-meta">${courseBadge(task.courseId)}
-        <span>${task.deadline ? D.format(task.deadline, { month: 'short', day: 'numeric', year: 'numeric' }) : 'No deadline'}</span>
-        <span class="priority ${task.priority.toLowerCase().replaceAll(' ', '-')}">${task.priority}</span>
-        ${D.overdue(task, today) ? '<span class="overdue">Overdue</span>' : ''}</span>
+        <span>${task.deadline ? formatDate(task.deadline, { month: 'short', day: 'numeric', year: 'numeric' }) : t("No deadline")}</span>
+        <span class="priority ${task.priority.toLowerCase().replaceAll(' ', '-')}">${t(task.priority)}</span>
+        ${D.overdue(task, today) ? `<span class="overdue">${t("Overdue")}</span>` : ''}</span>
       </button>
     </li>`).join('')}</ul>`;
 }
@@ -96,12 +96,12 @@ function card(title, body, extra = '') {
 
 function trend(days) {
   const counts = D.completionCounts(state.tasks, days);
-  if (!counts.some(Boolean)) return empty('No recorded completions in this period.');
+  if (!counts.some(Boolean)) return empty(t("No recorded completions in this period."));
   const peak = Math.max(...counts, 1);
   return `<div class="chart" style="--columns:${days.length}">${days.map((date, index) => `
-    <div class="chart-column" aria-label="${D.format(date)}: ${counts[index]} completed">
+    <div class="chart-column" aria-label="${t("{date}: {count} completed", { date: formatDate(date), count: counts[index] })}">
       <div class="chart-track"><div class="chart-bar" style="--height:${counts[index] / peak * 100}%"></div></div>
-      <strong>${counts[index]}</strong><span>${D.format(date, { weekday: 'short' })}</span>
+      <strong>${counts[index]}</strong><span>${formatDate(date, { weekday: 'short' })}</span>
     </div>`).join('')}</div>`;
 }
 
@@ -111,15 +111,15 @@ function dashboard(today) {
   const pending = tasks.filter(task => !task.done);
   const late = pending.filter(task => D.overdue(task, today)).sort(dueOrder);
   const upcoming = pending.filter(task => task.deadline > today).sort(dueOrder);
-  return pageHeading('My Study Space', D.format(today, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), addButton) +
+  return pageHeading(t("My Study Space"), formatDate(today, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), addButton()) +
     `<div class="bento">
-      <section class="card progress-card"><div><h2>Today's Progress</h2><p class="muted">${daily.completed} of ${daily.due.length} tasks due today completed</p></div>
-      <div class="ring" style="--value:${daily.rate ?? 0}%" role="img" aria-label="${daily.rate === null ? 'No tasks due today' : daily.rate + '% complete'}"><span>${daily.rate === null ? '—' : daily.rate + '%'}</span></div></section>
-      ${card('Pending Tasks', `<strong class="metric">${pending.length}</strong><p class="muted">${late.length} overdue</p>`, 'pending-card')}
-      ${card("Today's Tasks", taskRows(daily.due, 'Nothing is due today.', today))}
-      ${card('Upcoming Deadlines', taskRows(upcoming, 'No upcoming deadlines.', today))}
-      ${card('Overdue Tasks', taskRows(late, 'You’re all caught up.', today))}
-      ${card('This Week', '<p class="muted">Tasks by actual completion date</p>' + trend(D.week(today)))}
+      <section class="card progress-card"><div><h2>${t("Today's Progress")}</h2><p class="muted">${t("{done} of {total} tasks due today completed", { done: daily.completed, total: daily.due.length })}</p></div>
+      <div class="ring" style="--value:${daily.rate ?? 0}%" role="img" aria-label="${daily.rate === null ? 'No tasks due today' : t("{rate}% complete", { rate: daily.rate })}"><span>${daily.rate === null ? '—' : daily.rate + '%'}</span></div></section>
+      ${card(t("Pending Tasks"), `<strong class="metric">${pending.length}</strong><p class="muted">${t("{count} overdue", { count: late.length })}</p>`, 'pending-card')}
+      ${card(t("Today's Tasks"), taskRows(daily.due, t("Nothing is due today."), today))}
+      ${card(t("Upcoming Deadlines"), taskRows(upcoming, t("No upcoming deadlines."), today))}
+      ${card(t("Overdue Tasks"), taskRows(late, t("You’re all caught up."), today))}
+      ${card(t("This Week"), `<p class="muted">${t("Tasks by actual completion date")}</p>` + trend(D.week(today)))}
     </div>`;
 }
 
@@ -142,15 +142,15 @@ function tasksPage(today) {
     status: (a, b) => Number(a.done) - Number(b.done),
   };
   tasks.sort(comparisons[filter.sort]);
-  return pageHeading('My Tasks', `${state.tasks.length} total tasks`, addButton) +
+  return pageHeading(t("My Tasks"), t("{count} total tasks", { count: state.tasks.length }), addButton()) +
     `<section class="card"><div class="filters">
-    ${filterField('Course', 'course', [['*', 'All courses'], ...courseChoices(), [addCourseOption, '＋ Add Course…']])}
-    ${filterField('Deadline', 'deadline', [['*', 'Any deadline'], ['today', 'Due today'], ['future', 'Upcoming'], ['past', 'Past deadline'], ['none', 'No deadline']])}
-    ${filterField('Priority', 'priority', [['*', 'All priorities'], ...D.priorities.map(value => [value, value])])}
-    ${filterField('Status', 'status', [['*', 'All statuses'], ['pending', 'Pending'], ['done', 'Completed'], ['late', 'Overdue']])}
-    ${filterField('Sort by', 'sort', [['deadline', 'Earliest deadline'], ['latest', 'Recently created'], ['priority', 'Highest priority'], ['course', 'Course name'], ['status', 'Pending first']])}
-    </div><p class="muted result-count">${tasks.length} shown</p>
-    ${taskRows(tasks, state.tasks.length ? 'No tasks match these filters.' : 'Add a task to get started.', today)}</section>`;
+    ${filterField(t("Course"), 'course', [['*', t("All courses")], ...courseChoices(), [addCourseOption, t("＋ Add Course…")]])}
+    ${filterField(t("Deadline"), 'deadline', [['*', t("Any deadline")], ['today', t("Due today")], ['future', t("Upcoming")], ['past', t("Past deadline")], ['none', t("No deadline")]])}
+    ${filterField(t("Priority"), 'priority', [['*', t("All priorities")], ...D.priorities.map(value => [value, t(value)])])}
+    ${filterField(t("Status"), 'status', [['*', t("All statuses")], ['pending', t("Pending")], ['done', t("Completed")], ['late', t("Overdue")]])}
+    ${filterField(t("Sort by"), 'sort', [['deadline', t("Earliest deadline")], ['latest', t("Recently created")], ['priority', t("Highest priority")], ['course', t("Course name")], ['status', t("Pending first")]])}
+    </div><p class="muted result-count">${t("{count} shown", { count: tasks.length })}</p>
+    ${taskRows(tasks, state.tasks.length ? t("No tasks match these filters.") : t("Add a task to get started."), today)}</section>`;
 }
 
 function calendar(today) {
@@ -169,34 +169,34 @@ function calendar(today) {
     if (!scheduled.has(task.deadline)) scheduled.set(task.deadline, []);
     scheduled.get(task.deadline).push(task);
   }
-  const label = calendarMode === 'month' ? D.format(calendarDay, { month: 'long', year: 'numeric' }) : periodLabel(days);
-  return pageHeading('Calendar', 'Plan around your deadlines') + `
+  const label = calendarMode === 'month' ? formatDate(calendarDay, { month: 'long', year: 'numeric' }) : periodLabel(days);
+  return pageHeading(t("Calendar"), t("Plan around your deadlines")) + `
     <section class="card calendar-card">
       <div class="heading calendar-toolbar"><h2>${label}</h2><div class="control-group">
-      <button data-action="cal-move" data-step="-1" aria-label="Previous ${calendarMode}">‹</button>
-      <button data-action="cal-today">Today</button>
-      <button data-action="cal-move" data-step="1" aria-label="Next ${calendarMode}">›</button>
-      <label class="sr-only" for="cal-mode">Calendar view</label>
-      <select id="cal-mode">${options([['month', 'Month View'], ['week', 'Week View']], calendarMode)}</select>
-      <label class="sr-only" for="cal-jump">Jump to a date</label><input id="cal-jump" type="date" min="0001-01-01" max="9999-12-31" value="${calendarDay}">
+      <button data-action="cal-move" data-step="-1" aria-label="${t(calendarMode === "month" ? "Previous month" : "Previous week")}">‹</button>
+      <button data-action="cal-today">${t("Today")}</button>
+      <button data-action="cal-move" data-step="1" aria-label="${t(calendarMode === "month" ? "Next month" : "Next week")}">›</button>
+      <label class="sr-only" for="cal-mode">${t("Calendar view")}</label>
+      <select id="cal-mode">${options([['month', t("Month View")], ['week', t("Week View")]], calendarMode)}</select>
+      <label class="sr-only" for="cal-jump">${t("Jump to a date")}</label><input id="cal-jump" type="date" min="0001-01-01" max="9999-12-31" value="${calendarDay}">
       </div></div>
       <div class="calendar-grid">
-      ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(name => `<span class="weekday">${name}</span>`).join('')}
+      ${D.week(calendarDay).map(date => `<span class="weekday">${formatDate(date, { weekday: "short" })}</span>`).join('')}
       ${days.map(value => {
         const items = scheduled.get(value) ?? [];
         return `<div class="calendar-cell ${value.slice(0, 7) !== month ? 'outside' : ''}">
-          <button class="date-button" data-action="cal-day" data-date="${value}" aria-label="${D.format(value, { dateStyle: 'full' })}, ${items.length} tasks" ${value === today ? 'aria-current="date"' : ''} aria-pressed="${value === calendarDay}">${Number(value.slice(-2))}</button>
+          <button class="date-button" data-action="cal-day" data-date="${value}" aria-label="${t("{date}, {count} tasks", { date: formatDate(value, { dateStyle: "full" }), count: items.length })}" ${value === today ? 'aria-current="date"' : ''} aria-pressed="${value === calendarDay}">${Number(value.slice(-2))}</button>
           <div class="calendar-events">${items.slice(0, 2).map(task => `<button class="event" title="${escape(task.name)}" style="${courseStyle(courseFor(task.courseId))}" data-action="edit" data-id="${escape(task.id)}"><span class="dot"></span><span class="event-name">${escape(task.name)}</span></button>`).join('')}
           ${items.length > 2 ? `<span class="more">+${items.length - 2}</span>` : ''}</div></div>`;
       }).join('')}
       </div>
     </section>
-    <section class="card day-panel"><div class="heading"><h2>${D.format(calendarDay, { weekday: 'long', month: 'long', day: 'numeric' })}</h2><button class="primary" data-action="add" data-date="${calendarDay}">＋ Add Task</button></div>
-    ${taskRows(scheduled.get(calendarDay) ?? [], 'No tasks are due on this date.', today)}</section>`;
+    <section class="card day-panel"><div class="heading"><h2>${formatDate(calendarDay, { weekday: 'long', month: 'long', day: 'numeric' })}</h2><button class="primary" data-action="add" data-date="${calendarDay}">${t("＋ Add Task")}</button></div>
+    ${taskRows(scheduled.get(calendarDay) ?? [], t("No tasks are due on this date."), today)}</section>`;
 }
 
 function periodLabel(days) {
-  return D.format(days[0]) + ' – ' + D.format(days.at(-1), { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatDate(days[0]) + ' – ' + formatDate(days.at(-1), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function analytics(today) {
@@ -208,24 +208,24 @@ function analytics(today) {
     if (!tasks.length) return '';
     const done = tasks.filter(task => task.done).length;
     return `<div class="breakdown-row" style="${courseStyle(courseFor(id))}">
-      <div>${courseBadge(id)}<span>${done} / ${tasks.length} completed</span></div>
+      <div>${courseBadge(id)}<span>${t("{done} / {total} completed", { done, total: tasks.length })}</span></div>
       <div class="horizontal-track"><span style="width:${done / tasks.length * 100}%"></span></div>
     </div>`;
   }).join('');
-  return pageHeading('Analytics', 'Review your study progress') +
-    `<section class="card report-header"><div class="heading"><h2>${reportMode === 'week' ? periodLabel(days) : D.format(reportDay, { dateStyle: 'full' })}</h2>
-    <div class="control-group"><button data-action="report-move" data-step="-1" aria-label="Previous reporting period">‹</button>
-    <button data-action="report-today">${reportMode === 'week' ? 'This Week' : 'Today'}</button>
-    <button data-action="report-move" data-step="1" aria-label="Next reporting period">›</button>
-    <label class="sr-only" for="report-mode">Report type</label><select id="report-mode">${options([['day', 'Daily Overview'], ['week', 'Weekly Report']], reportMode)}</select></div></div>
-    <p class="muted">The cards below show current statuses for tasks due in this period.</p></section>
+  return pageHeading(t("Analytics"), t("Review your study progress")) +
+    `<section class="card report-header"><div class="heading"><h2>${reportMode === 'week' ? periodLabel(days) : formatDate(reportDay, { dateStyle: 'full' })}</h2>
+    <div class="control-group"><button data-action="report-move" data-step="-1" aria-label="${t("Previous reporting period")}">‹</button>
+    <button data-action="report-today">${reportMode === 'week' ? t("This Week") : t("Today")}</button>
+    <button data-action="report-move" data-step="1" aria-label="${t("Next reporting period")}">›</button>
+    <label class="sr-only" for="report-mode">${t("Report type")}</label><select id="report-mode">${options([['day', t("Daily Overview")], ['week', t("Weekly Report")]], reportMode)}</select></div></div>
+    <p class="muted">${t("The cards below show current statuses for tasks due in this period.")}</p></section>
     <div class="metrics">${[
-      ['Total Tasks', stats.due.length], ['Completed Tasks', stats.completed], ['Pending Tasks', stats.pending],
-      ['Overdue Tasks', stats.overdue], ['Completion Rate', stats.rate === null ? '—' : stats.rate + '%'],
+      [t("Total Tasks"), stats.due.length], [t("Completed Tasks"), stats.completed], [t("Pending Tasks"), stats.pending],
+      [t("Overdue Tasks"), stats.overdue], [t("Completion Rate"), stats.rate === null ? '—' : stats.rate + '%'],
     ].map(([title, value]) => card(title, `<strong class="metric">${value}</strong>`)).join('')}</div>
     <div class="bento report-grid">
-      ${card('Daily Completed Tasks', `<p class="muted">${counts.reduce((sum, count) => sum + count, 0)} completed on recorded dates in this period</p>` + trend(days))}
-      ${card('Course Breakdown', '<p class="muted">Completion of tasks due in this period</p>' + (courseRows || empty('No course deadlines in this period.')))}
+      ${card(t("Daily Completed Tasks"), `<p class="muted">${t("{count} completed on recorded dates in this period", { count: counts.reduce((sum, count) => sum + count, 0) })}</p>` + trend(days))}
+      ${card(t("Course Breakdown"), `<p class="muted">${t("Completion of tasks due in this period")}</p>` + (courseRows || empty(t("No course deadlines in this period."))))}
     </div>`;
 }
 
@@ -235,21 +235,21 @@ function appearance() {
     <label class="theme-choice">
       <input type="radio" name="theme-color" value="${id}" ${id === color ? 'checked' : ''}>
       <span class="theme-swatch ${id === 'custom' ? 'custom-swatch' : ''}" ${primary ? `style="--swatch:${primary}"` : ''} aria-hidden="true"><span>✓</span></span>
-      <span>${name}</span>
+      <span>${t(name)}</span>
     </label>`).join('');
   return `<section class="card appearance" aria-labelledby="appearance-title">
-    <div class="heading"><h2 id="appearance-title">Appearance</h2>
-      <label class="display-mode">Display mode<select id="appearance">${options(StudyTheme.modes, mode)}</select></label>
+    <div class="heading"><h2 id="appearance-title">${t("Appearance")}</h2>
+      <label class="display-mode">${t("Display mode")}<select id="appearance">${options(StudyTheme.modes.map(([id, label]) => [id, t(label)]), mode)}</select></label>
     </div>
-    <fieldset class="theme-picker"><legend>Theme color</legend><div class="theme-grid">${swatches}</div></fieldset>
+    <fieldset class="theme-picker"><legend>${t("Theme color")}</legend><div class="theme-grid">${swatches}</div></fieldset>
     ${customPicker(color === 'custom')}
     <div class="theme-preview">
-      <div class="heading"><h3>Theme Preview</h3><span id="preview-theme" class="muted">${palette[0]}</span></div>
+      <div class="heading"><h3>${t("Theme Preview")}</h3><span id="preview-theme" class="muted">${t(palette[0])}</span></div>
       <div class="preview-samples" aria-hidden="true">
-        <span class="preview-nav">Dashboard</span>
-        <div class="preview-progress"><span>Today's progress</span><span class="preview-track"><span></span></span></div>
-        <span class="primary preview-button">＋ Add Task</span>
-        <label class="preview-checkbox"><input type="checkbox" checked tabindex="-1"> Completed</label>
+        <span class="preview-nav">${t("Dashboard")}</span>
+        <div class="preview-progress"><span>${t("Today's progress")}</span><span class="preview-track"><span></span></span></div>
+        <span class="primary preview-button">${t("＋ Add Task")}</span>
+        <label class="preview-checkbox"><input type="checkbox" checked tabindex="-1"> ${t("Completed")}</label>
       </div>
     </div>
   </section>`;
@@ -257,19 +257,19 @@ function appearance() {
 
 function customPicker(visible) {
   return `<section class="custom-picker" id="custom-picker" aria-labelledby="custom-picker-title" ${visible ? '' : 'hidden'}>
-    <div class="heading"><h3 id="custom-picker-title">Custom color</h3>
-      <button type="button" id="reset-custom-color">Reset to Default</button></div>
+    <div class="heading"><h3 id="custom-picker-title">${t("Custom color")}</h3>
+      <button type="button" id="reset-custom-color">${t("Reset to Default")}</button></div>
     <div class="picker-controls">
-      <button type="button" class="color-plane" id="color-plane" aria-label="Saturation and brightness" aria-describedby="color-plane-help">
+      <button type="button" class="color-plane" id="color-plane" aria-label="${t("Saturation and brightness")}" aria-describedby="color-plane-help">
         <span class="color-cursor" aria-hidden="true"></span>
       </button>
-      <span id="color-plane-help" class="sr-only">Use left and right for saturation, and up and down for brightness.</span>
-      <label>Hue<span class="hue-slider"><input type="range" id="color-hue" min="0" max="359" step="1"></span></label>
+      <span id="color-plane-help" class="sr-only">${t("Use left and right for saturation, and up and down for brightness.")}</span>
+      <label>${t("Hue")}<span class="hue-slider"><input type="range" id="color-hue" min="0" max="359" step="1"></span></label>
     </div>
     <div class="color-fields">
       <label>HEX<input type="text" id="color-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="picker-error"></label>
       <div class="rgb-fields" role="group" aria-label="RGB">
-        ${['Red', 'Green', 'Blue'].map((label, index) => `<label>${label}<input type="number" data-rgb="${index}" min="0" max="255" step="1" required aria-describedby="picker-error"></label>`).join('')}
+        ${[t("Red"), t("Green"), t("Blue")].map((label, index) => `<label>${label}<input type="number" data-rgb="${index}" min="0" max="255" step="1" required aria-describedby="picker-error"></label>`).join('')}
       </div>
       <p id="picker-error" class="picker-error" role="status" hidden></p>
       <p class="muted"><span class="color-chip" aria-hidden="true"></span> <output id="color-value"></output></p>
@@ -278,21 +278,37 @@ function customPicker(visible) {
 }
 
 function settings() {
-  return pageHeading('Settings', 'Customize your workspace') +
-    appearance() +
-    `<section class="card day-panel"><div class="heading"><h2>Courses</h2><button class="primary" data-action="course-edit">＋ Add Course</button></div>
+  return pageHeading(t("Settings"), t("Customize your workspace")) +
+    `<section class="card language-card"><div class="heading">
+      <h2>${t("Language")}</h2>
+      <label class="sr-only" for="language">${t("Language")}</label>
+      <select id="language">${options(StudyI18n.languages, language())}</select>
+    </div></section>` + appearance() +
+    `<section class="card day-panel"><div class="heading"><h2>${t("Courses")}</h2><button class="primary" data-action="course-edit">${t("＋ Add Course")}</button></div>
     ${state.courses.length ? `<ul class="course-list">${state.courses.map(course => `<li>${courseBadge(course.id)}
       <span class="course-color">${escape(course.color.toUpperCase())}</span>
-      <button data-action="course-edit" data-id="${escape(course.id)}" aria-label="Edit ${escape(course.name)}">Edit</button>
-      <button class="danger" data-action="course-remove" data-id="${escape(course.id)}" aria-label="Delete ${escape(course.name)}">Delete</button></li>`).join('')}</ul>` : empty('Add a course to group your tasks.')}</section>`;
+      <button data-action="course-edit" data-id="${escape(course.id)}" aria-label="${escape(t("Edit {name}", { name: course.name }))}">${t("Edit")}</button>
+      <button class="danger" data-action="course-remove" data-id="${escape(course.id)}" aria-label="${escape(t("Delete {name}", { name: course.name }))}">${t("Delete")}</button></li>`).join('')}</ul>` : empty(t("Add a course to group your tasks."))}</section>`;
+}
+
+const language = () => StudyI18n.locale(state.language);
+const t = (message, values) => StudyI18n.translate(language(), message, values);
+const formatDate = (date, options) => D.format(date, options, language());
+
+function localizeShell() {
+  document.documentElement.lang = language();
+  for (const node of document.querySelectorAll('[data-ui]')) node.textContent = t(node.dataset.ui);
+  for (const node of document.querySelectorAll('[data-ui-aria-label]')) node.setAttribute('aria-label', t(node.dataset.uiAriaLabel));
+  for (const node of document.querySelectorAll('[data-ui-placeholder]')) node.setAttribute('placeholder', t(node.dataset.uiPlaceholder));
 }
 
 function render(focusHeading = false) {
   route = Object.hasOwn(labels, location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
   const today = D.day();
   const pages = { dashboard, tasks: tasksPage, calendar, analytics, settings };
+  localizeShell();
   applyAppearance();
-  $('#location').textContent = labels[route];
+  $('#location').textContent = t(labels[route]);
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -317,14 +333,14 @@ function openTask(task, date = '') {
   fields.course.value = task?.courseId ? courseFor(task.courseId).name : '';
   $('#course-options').innerHTML = options(state.courses.map(course => [course.name, course.name]));
   fields.deadline.value = task?.deadline ?? date;
-  fields.priority.innerHTML = options(D.priorities.map(value => [value, value]), task?.priority ?? 'Medium');
+  fields.priority.innerHTML = options(D.priorities.map(value => [value, t(value)]), task?.priority ?? "Medium");
   fields.notes.value = task?.notes ?? '';
   fields.done.checked = task?.done ?? false;
-  $('#task-title').textContent = task ? 'Edit Task' : 'Add Task';
+  $('#task-title').textContent = task ? t("Edit Task") : t("Add Task");
   $('#delete-task').hidden = !task;
-  const timestamp = value => value ? new Date(value).toLocaleDateString('en-US') : 'Unavailable';
+  const timestamp = value => value ? new Date(value).toLocaleDateString(language()) : t("Unavailable");
   $('#task-history').hidden = !task;
-  $('#task-history').textContent = task ? `Created: ${timestamp(task.createdAt)} · Completed: ${task.done ? timestamp(task.completedAt) : 'Pending'}` : '';
+  $('#task-history').textContent = task ? t("Created: {created} · Completed: {completed}", { created: timestamp(task.createdAt), completed: task.done ? timestamp(task.completedAt) : t("Pending") }) : '';
   taskDialog.showModal();
 }
 
@@ -334,14 +350,14 @@ function openCourse(course) {
   courseForm.elements.name.setCustomValidity('');
   courseForm.elements.name.value = course?.name ?? '';
   courseForm.elements.color.value = course?.color ?? '#7461c8';
-  $('#course-title').textContent = course ? 'Edit Course' : 'Add Course';
+  $('#course-title').textContent = course ? t("Edit Course") : t("Add Course");
   courseDialog.showModal();
 }
 
 function openRemove(course) {
   removingCourse = course;
   const count = state.tasks.filter(task => task.courseId === course.id).length;
-  $('#remove-copy').textContent = `Delete ${course.name}? ${count === 1 ? 'Its task will be kept.' : count + ' tasks will be kept.'} Choose where to move any tasks.`;
+  $('#remove-copy').textContent = [t("Delete “{name}”?", { name: course.name }), count === 1 ? t("Its task will be kept.") : t("{count} tasks will be kept.", { count }), t("Choose where to move any tasks.")].join(" ");
   removeForm.elements.destination.innerHTML = options(courseChoices().filter(([id]) => id !== course.id), '');
   removeDialog.showModal();
 }
@@ -349,7 +365,7 @@ function openRemove(course) {
 function validName(field) {
   const name = field.value.trim();
   if (!name) {
-    field.setCustomValidity('Enter a name.');
+    field.setCustomValidity(t("Enter a name."));
     field.reportValidity();
   }
   return name;
@@ -372,19 +388,19 @@ function applyAppearance() {
   for (const [key, value] of Object.entries(overrides ?? {})) root.style.setProperty(key, value);
   const picker = $('#custom-picker');
   if (picker) picker.hidden = color !== 'custom';
-  $('#theme-toggle').textContent = dark ? 'Light mode' : 'Dark mode';
+  $('#theme-toggle').textContent = dark ? t("Light mode") : t("Dark mode");
   $('meta[name="theme-color"]').content = dark ? '#191921' : '#F6F7FA';
   const display = $('#appearance');
   if (display) display.value = mode;
   const preview = $('#preview-theme');
-  if (preview) preview.textContent = name;
+  if (preview) preview.textContent = t(name);
 }
 
 function changeAppearance(key, value) {
   state[key] = value;
   save();
   applyAppearance();
-  status.textContent = 'Appearance updated.';
+  status.textContent = t("Appearance updated.");
 }
 
 function refreshPicker(source) {
@@ -396,7 +412,7 @@ function refreshPicker(source) {
   picker.style.setProperty('--picker-hue', `hsl(${h} 100% 50%)`);
   plane.style.setProperty('--picker-x', `${s * 100}%`);
   plane.style.setProperty('--picker-y', `${(1 - v) * 100}%`);
-  plane.setAttribute('aria-label', `Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`);
+  plane.setAttribute('aria-label', t("Saturation {s}%, brightness {v}%", { s: Math.round(s * 100), v: Math.round(v * 100) }));
   const hue = $('#color-hue');
   if (source !== hue) hue.value = Math.round(h) % 360;
   const hexInput = $('#color-hex');
@@ -469,9 +485,9 @@ view.addEventListener('input', event => {
   let color;
   if (input.id === 'color-hex') {
     color = StudyTheme.hex(input.value);
-    if (!color) return pickerError(input, 'Enter six HEX digits, for example #6B8EB5.');
+    if (!color) return pickerError(input, t("Enter six HEX digits, for example #6B8EB5."));
   } else if (input.matches('[data-rgb]')) {
-    if (!input.validity.valid) return pickerError(input, 'Enter RGB values from 0 to 255.');
+    if (!input.validity.valid) return pickerError(input, t("Enter RGB values from 0 to 255."));
     const channels = [...document.querySelectorAll('#custom-picker [data-rgb]')];
     if (channels.some(channel => !channel.validity.valid)) return;
     color = StudyTheme.toHex(channels.map(channel => channel.valueAsNumber));
@@ -497,15 +513,15 @@ taskForm.addEventListener('submit', event => {
   D.setDone(task, fields.done.checked);
   if (!editingTask) state.tasks.unshift(task);
   taskDialog.close();
-  commit(editingTask ? 'Task updated.' : 'Task added.');
+  commit(editingTask ? t("Task updated.") : t("Task added."));
   (view.querySelector('[data-id="' + CSS.escape(task.id) + '"]') ?? view.querySelector('h1')).focus();
 });
 
 $('#delete-task').addEventListener('click', () => {
-  if (!window.confirm(`Delete “${editingTask.name}”?`)) return;
+  if (!window.confirm(t("Delete “{name}”?", { name: editingTask.name }))) return;
   state.tasks = state.tasks.filter(task => task.id !== editingTask.id);
   taskDialog.close();
-  commit('Task deleted.');
+  commit(t("Task deleted."));
   view.querySelector('h1').focus();
 });
 
@@ -516,7 +532,7 @@ courseForm.addEventListener('submit', event => {
   if (!name) return;
   const duplicate = findCourse(name);
   if ((duplicate && duplicate !== editingCourse) || name.toLowerCase() === 'uncategorized') {
-    field.setCustomValidity('Choose a unique course name.');
+    field.setCustomValidity(t("Choose a unique course name."));
     field.reportValidity();
     return;
   }
@@ -526,7 +542,7 @@ courseForm.addEventListener('submit', event => {
   const fromCourseFilter = route === 'tasks';
   if (fromCourseFilter) filter.course = course.id;
   courseDialog.close();
-  commit('Course saved.');
+  commit(t("Course saved."));
   restoreControl(fromCourseFilter ? '[data-filter="course"]' : '[data-id="' + CSS.escape(course.id) + '"]');
 });
 
@@ -539,7 +555,7 @@ removeForm.addEventListener('submit', event => {
   state.courses = state.courses.filter(course => course.id !== removingCourse.id);
   if (filter.course === removingCourse.id) filter.course = '*';
   removeDialog.close();
-  commit('Course deleted. Its tasks were kept.');
+  commit(t("Course deleted. Its tasks were kept."));
   view.querySelector('h1').focus();
 });
 
@@ -559,7 +575,7 @@ view.addEventListener('change', event => {
   if (input.dataset.toggle) {
     const task = state.tasks.find(task => task.id === input.dataset.toggle);
     D.setDone(task, input.checked);
-    commit(input.checked ? 'Task completed.' : 'Task reopened.');
+    commit(input.checked ? t("Task completed.") : t("Task reopened."));
     restoreControl('[data-toggle="' + CSS.escape(task.id) + '"]');
     return;
   }
@@ -577,6 +593,12 @@ view.addEventListener('change', event => {
   if (input.id === 'cal-mode') calendarMode = input.value;
   if (input.id === 'cal-jump' && input.value && input.validity.valid) calendarDay = input.value;
   if (input.id === 'report-mode') reportMode = input.value;
+  if (input.id === 'language') {
+    state.language = StudyI18n.locale(input.value);
+    commit(t("Language updated."));
+    restoreControl('#language');
+    return;
+  }
   if (input.id === 'appearance') return changeAppearance('theme', input.value);
   if (input.name === 'theme-color') {
     changeAppearance('themeColor', input.value);

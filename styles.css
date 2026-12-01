@@ -105,13 +105,13 @@ input[type="checkbox"] { width: 19px; height: 19px; margin: 0; accent-color: var
 .brand-dot { color: var(--accent-text); }
 nav { display: grid; gap: 5px; }
 nav a { display: flex; align-items: center; gap: 10px; min-height: 46px; border-radius: 10px; padding-inline: 11px; color: var(--muted); font-weight: 650; font-size: .875rem; transition: background-color .16s; }
-nav a span { width: 19px; text-align: center; font-size: 1.15rem; }
+nav a span[aria-hidden="true"] { width: 19px; text-align: center; font-size: 1.15rem; }
 nav a[aria-current="page"] { color: var(--accent-text); background: var(--selected-background); }
 .theme-toggle { margin-top: auto; text-align: left; }
 main { margin-left: 220px; padding: 0 clamp(16px, 4vw, 56px) 40px; }
 #view, .topline, .warning { max-width: 1200px; margin-inline: auto; }
 .topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 66px; border-bottom: 1px solid var(--border); font-weight: 650; font-size: .875rem; }
-.local span { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6DA88D; margin-right: 4px; }
+.local span[aria-hidden="true"] { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6DA88D; margin-right: 4px; }
 .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-block: 33px 25px; }
 .eyebrow { margin-bottom: 6px; }
 .bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
@@ -360,3 +360,5 @@ form .check-line { display: flex; align-items: center; min-height: 44px; gap: 8p
 @media (max-width: 620px) {
   .custom-picker { grid-template-columns: minmax(0, 1fr); }
 }
+
+.language-card { margin-bottom: 14px; }
