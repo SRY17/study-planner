@@ -151,6 +151,13 @@ main { margin-left: 220px; padding: 0 clamp(16px, 4vw, 56px) 40px; }
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); gap: 10px; }
 .filters label, form label { display: grid; gap: 5px; font-size: .875rem; font-weight: 650; min-width: 0; }
 .filters select { width: 100%; font-size: .875rem; }
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .filters select { transition: background-color .15s ease, border-color .15s ease; }
+  .filters select:hover {
+    background-color: var(--accent-background);
+    border-color: var(--focus-ring);
+  }
+}
 .result-count { margin-top: 13px; }
 .heading, .control-group { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .control-group { justify-content: flex-start; }
